@@ -69,6 +69,25 @@ def test_update_with_maxsize() -> None:
     assert cache.lookup(prompt3, llm_string3) == generations3
 
 
+def test_update_existing_key_with_maxsize() -> None:
+    """Test updating existing key when maxsize is full keeps unrelated entries."""
+    cache = InMemoryCache(maxsize=2)
+
+    prompt1, llm_string1, generations1 = cache_item(1)
+    prompt2, llm_string2, generations2 = cache_item(2)
+
+    cache.update(prompt1, llm_string1, generations1)
+    cache.update(prompt2, llm_string2, generations2)
+
+    # Re-update existing key prompt2
+    updated_generations2 = [Generation(text="updated2")]
+    cache.update(prompt2, llm_string2, updated_generations2)
+
+    # prompt1 should NOT be evicted because prompt2 was already in cache
+    assert cache.lookup(prompt1, llm_string1) == generations1
+    assert cache.lookup(prompt2, llm_string2) == updated_generations2
+
+
 def test_clear(cache: InMemoryCache) -> None:
     """Test the clear method of InMemoryCache."""
     prompt, llm_string, generations = cache_item(1)
