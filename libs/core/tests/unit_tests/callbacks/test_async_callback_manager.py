@@ -210,3 +210,26 @@ async def test_shielded_callback_context_preservation() -> None:
         f"but got {handler.context_values}. "
         f"This indicates the shielded decorator is not preserving context variables."
     )
+
+
+async def test_async_callback_manager_non_inline_with_inline() -> None:
+    """Verify non-inline handlers receive on_llm_start when inline handler present."""
+    calls: list[str] = []
+
+    class CustomHandler(AsyncCallbackHandler):
+        def __init__(self, name: str, *, run_inline: bool) -> None:
+            self.name = name
+            self.run_inline = run_inline
+
+        @override
+        async def on_llm_start(self, *args: Any, **kwargs: Any) -> None:
+            calls.append(self.name)
+
+    inline_handler = CustomHandler("inline", run_inline=True)
+    non_inline_handler = CustomHandler("non_inline", run_inline=False)
+
+    manager = AsyncCallbackManager(handlers=[inline_handler, non_inline_handler])
+    await manager.on_llm_start({}, ["prompt 1"])
+
+    assert "inline" in calls
+    assert "non_inline" in calls

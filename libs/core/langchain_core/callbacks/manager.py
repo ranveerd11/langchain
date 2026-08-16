@@ -1913,7 +1913,7 @@ class AsyncCallbackManager(BaseCallbackManager):
                         **kwargs,
                     )
                 )
-            else:
+            if non_inline_handlers:
                 non_inline_tasks.append(
                     ahandle_event(
                         non_inline_handlers,
