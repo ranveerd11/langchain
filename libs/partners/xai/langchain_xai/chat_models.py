@@ -652,6 +652,10 @@ class ChatXAI(BaseChatOpenAI):  # type: ignore[override]
             rtn.generations[0].message.usage_metadata["output_tokens"] += (  # type: ignore[attr-defined]
                 reasoning_tokens
             )
+            rtn.generations[0].message.usage_metadata["total_tokens"] = (  # type: ignore[attr-defined]
+                rtn.generations[0].message.usage_metadata["input_tokens"]
+                + rtn.generations[0].message.usage_metadata["output_tokens"]
+            )
 
         return rtn
 
@@ -700,6 +704,10 @@ class ChatXAI(BaseChatOpenAI):  # type: ignore[override]
             )
         ):
             generation_chunk.message.usage_metadata["output_tokens"] += reasoning_tokens  # type: ignore[attr-defined]
+            generation_chunk.message.usage_metadata["total_tokens"] = (  # type: ignore[attr-defined]
+                generation_chunk.message.usage_metadata["input_tokens"]
+                + generation_chunk.message.usage_metadata["output_tokens"]
+            )
         return generation_chunk
 
     def with_structured_output(

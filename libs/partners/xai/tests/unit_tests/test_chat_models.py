@@ -3,6 +3,7 @@ import json
 import pytest  # type: ignore[import-not-found]
 from langchain_core.messages import (
     AIMessage,
+    AIMessageChunk,
     FunctionMessage,
     HumanMessage,
     SystemMessage,
@@ -278,3 +279,25 @@ def test_metadata_versions() -> None:
     assert "langchain-core" in versions
     assert "langchain-xai" in versions
     assert "langchain-openai" in versions
+
+
+def test_chat_xai_reasoning_tokens_updates_total_tokens() -> None:
+    """Test that adding reasoning tokens updates total_tokens to match sum."""
+    llm = ChatXAI(model=MODEL_NAME, api_key=SecretStr("test-api-key"))
+
+    chunk = {
+        "choices": [{"delta": {"content": "hi"}}],
+        "usage": {
+            "prompt_tokens": 32,
+            "completion_tokens": 9,
+            "total_tokens": 41,
+            "completion_tokens_details": {"reasoning_tokens": 5},
+        },
+    }
+
+    gen_chunk = llm._convert_chunk_to_generation_chunk(chunk, AIMessageChunk, None)
+    assert gen_chunk is not None
+    usage = gen_chunk.message.usage_metadata
+    assert usage["input_tokens"] == 32
+    assert usage["output_tokens"] == 14
+    assert usage["total_tokens"] == 46
