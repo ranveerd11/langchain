@@ -394,7 +394,7 @@ def _get_key(
                 if resolved_scope in (0, False):
                     return resolved_scope
                 # Move into the scope
-                if isinstance(resolved_scope, dict):
+                if isinstance(resolved_scope, Mapping):
                     try:
                         resolved_scope = resolved_scope[child]
                     except (KeyError, TypeError):
@@ -413,7 +413,7 @@ def _get_key(
                     # This prevents traversing into arbitrary Python objects
                     msg = (
                         f"Cannot traverse into {type(resolved_scope).__name__}. "
-                        "Mustache templates only support dict, list, and tuple. "
+                        "Mustache templates only support Mapping, list, and tuple. "
                         f"Got: {type(resolved_scope)}"
                     )
                     raise TypeError(msg)  # noqa: TRY301
